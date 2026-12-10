@@ -207,6 +207,15 @@ class Preferences @Inject constructor(
         }
     }
 
+    fun notifyReactions(threadId: Long = 0): Preference<Boolean> {
+        val default = rxPrefs.getBoolean("notifyReactions", true)
+
+        return when (threadId) {
+            0L -> default
+            else -> rxPrefs.getBoolean("notifyReactions_$threadId", default.get())
+        }
+    }
+
     fun vibration(threadId: Long = 0): Preference<Boolean> {
         val default = rxPrefs.getBoolean("vibration", true)
 

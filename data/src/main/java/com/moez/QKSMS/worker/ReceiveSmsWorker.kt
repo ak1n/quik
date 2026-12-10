@@ -27,6 +27,7 @@ import dev.octoshrimpy.quik.interactor.UpdateBadge
 import dev.octoshrimpy.quik.manager.NotificationManager
 import dev.octoshrimpy.quik.manager.ShortcutManager
 import dev.octoshrimpy.quik.repository.ContactRepository
+import dev.octoshrimpy.quik.repository.EmojiReactionRepository
 import dev.octoshrimpy.quik.repository.ConversationRepository
 import dev.octoshrimpy.quik.repository.MessageContentFilterRepository
 import dev.octoshrimpy.quik.repository.MessageRepository
@@ -49,6 +50,7 @@ class ReceiveSmsWorker(appContext: Context, workerParams: WorkerParameters)
     @Inject lateinit var shortcutManager: ShortcutManager
     @Inject lateinit var filterRepo: MessageContentFilterRepository
     @Inject lateinit var contactsRepo: ContactRepository
+    @Inject lateinit var reactions: EmojiReactionRepository
 
     override fun doWork(): Result {
         Timber.v("started")
@@ -113,9 +115,16 @@ class ReceiveSmsWorker(appContext: Context, workerParams: WorkerParameters)
             conversationRepo.markUnarchived(listOf(conversation.id))
         }
 
-        // update/create notification
-        Timber.v("update/create notification")
-        notificationManager.update(conversation.id)
+        // update/create notification, unless it's a reaction and reaction notifications are off.
+        // isEmojiReaction is only set when the reacted-to message was found, so also parse the text
+        val isReaction = message.isEmojiReaction ||
+                reactions.parseEmojiReaction(message.getText(false)) != null
+        if (isReaction && !prefs.notifyReactions(conversation.id).get()) {
+            Timber.v("no notification for reaction")
+        } else {
+            Timber.v("update/create notification")
+            notificationManager.update(conversation.id)
+        }
 
         // update shortcuts
         Timber.v("update shortcuts")

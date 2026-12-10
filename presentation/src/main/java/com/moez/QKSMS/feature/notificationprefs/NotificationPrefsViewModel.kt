@@ -47,6 +47,7 @@ class NotificationPrefsViewModel @Inject constructor(
     private val previews = prefs.notificationPreviews(threadId)
     private val wake = prefs.wakeScreen(threadId)
     private val vibration = prefs.vibration(threadId)
+    private val notifyReactions = prefs.notifyReactions(threadId)
     private val ringtone = prefs.ringtone(threadId)
 
     init {
@@ -80,6 +81,9 @@ class NotificationPrefsViewModel @Inject constructor(
 
         disposables += prefs.silentNotContact.asObservable()
                 .subscribe { enabled -> newState { copy(silentNotContact = enabled) } }
+
+        disposables += notifyReactions.asObservable()
+                .subscribe { enabled -> newState { copy(notifyReactions = enabled) } }
 
         disposables += vibration.asObservable()
                 .subscribe { enabled -> newState { copy(vibrationEnabled = enabled) } }
@@ -116,6 +120,8 @@ class NotificationPrefsViewModel @Inject constructor(
                         R.id.wake -> wake.set(!wake.get())
 
                         R.id.silentNotContact -> prefs.silentNotContact.set(!prefs.silentNotContact.get())
+
+                        R.id.notifyReactions -> notifyReactions.set(!notifyReactions.get())
 
                         R.id.vibration -> vibration.set(!vibration.get())
 
