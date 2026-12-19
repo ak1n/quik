@@ -42,6 +42,7 @@ import androidx.core.net.toUri
 import com.jakewharton.rxbinding2.view.clicks
 import com.moez.QKSMS.common.QkMediaPlayer
 import dev.octoshrimpy.quik.R
+import dev.octoshrimpy.quik.common.ExternalNavigator
 import dev.octoshrimpy.quik.common.base.QkRealmAdapter
 import dev.octoshrimpy.quik.common.base.QkViewHolder
 import dev.octoshrimpy.quik.common.util.Colors
@@ -83,6 +84,7 @@ class MessagesAdapter @Inject constructor(
     subscriptionManager: SubscriptionManagerCompat,
     private val context: Context,
     private val colors: Colors,
+    private val externalNavigator: ExternalNavigator,
     private val dateFormatter: DateFormatter,
     private val partsAdapterProvider: Provider<PartsAdapter>,
     private val phoneNumberUtils: PhoneNumberUtils,
@@ -291,6 +293,10 @@ class MessagesAdapter @Inject constructor(
             binding.avatar.apply {
                 setRecipient(contactCache[message.address])
                 setVisible(!canGroup(message, next), View.INVISIBLE)
+                setOnClickListener {
+                    contactCache[message.address]?.contact?.lookupKey?.let(externalNavigator::showContact)
+                        ?: externalNavigator.addContact(message.address)
+                }
             }
 
             body.apply {
